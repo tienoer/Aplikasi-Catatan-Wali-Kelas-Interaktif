@@ -1,0 +1,704 @@
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aplikasi Catatan Wali Kelas & Ekstrakurikuler</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts & Lucide Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- TOP HEADER -->
+  <header class="bg-gradient-to-r from-teal-600 to-cyan-700 text-white shadow-md sticky top-0 z-50">
+    <div class="max-w-7xl class mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
+      <div class="flex items-center gap-3">
+        <div class="bg-white/10 p-2.5 rounded-xl backdrop-blur-sm">
+          <i data-lucide="graduation-cap" class="w-8 h-8 text-cyan-200"></i>
+        </div>
+        <div>
+          <h1 class="text-xl font-bold tracking-tight">E-Catatan Rapor</h1>
+          <p class="text-xs text-teal-100" id="header-subtitle">Semester Ganjil & Ekstrakurikuler (Pramuka & Voli)</p>
+        </div>
+      </div>
+      
+      <!-- SEMESTER SELECTOR & NAVIGATION TABS -->
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <!-- Toggle Semester -->
+        <div class="flex bg-teal-900/50 p-1 rounded-xl border border-teal-400/30">
+          <button onclick="setSemester('Ganjil')" id="sem-ganjil" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-amber-400 text-teal-950 shadow-sm">
+            Sem. Ganjil
+          </button>
+          <button onclick="setSemester('Genap')" id="sem-genap" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-teal-100 hover:text-white">
+            Sem. Genap
+          </button>
+        </div>
+
+        <!-- Tab Navigation -->
+        <nav class="flex bg-teal-800/40 p-1 rounded-xl backdrop-blur-sm border border-teal-500/30">
+          <button onclick="switchTab('wali-kelas')" id="btn-wali-kelas" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-300 flex items-center gap-2 bg-white text-teal-900 shadow-sm">
+            <i data-lucide="book-open" class="w-4 h-4"></i> Catatan Wali Kelas
+          </button>
+          <button onclick="switchTab('pramuka')" id="btn-pramuka" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-300 flex items-center gap-2 text-teal-100 hover:text-white">
+            <i data-lucide="compass" class="w-4 h-4"></i> Ekstra Pramuka
+          </button>
+          <button onclick="switchTab('voli')" id="btn-voli" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-300 flex items-center gap-2 text-teal-100 hover:text-white">
+            <i data-lucide="activity" class="w-4 h-4"></i> Ekstra Bola Voli
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    
+    <!-- ================= TAB 1: CATATAN WALI KELAS ================= -->
+    <section id="tab-wali-kelas" class="tab-content block">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- Input Form (Left) -->
+        <div class="lg:col-span-5 bg-white p-6 rounded-2xl shadow-sm border border-slate-100 space-y-6">
+          <div class="border-b border-slate-100 pb-4">
+            <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+              <i data-lucide="sliders" class="w-5 h-5 text-teal-600"></i>
+              Kriteria Perkembangan Siswa
+            </h2>
+            <p class="text-xs text-slate-500 mt-1">Isi kriteria di bawah ini untuk membuat draft rekomendasi otomatis.</p>
+          </div>
+
+          <div class="space-y-4">
+            <!-- Siswa Name -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">Nama Lengkap Siswa</label>
+              <input type="text" id="wk-nama" value="Ananda Achmad" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm font-medium" placeholder="Contoh: Ananda Achmad">
+            </div>
+
+            <!-- Prestasi Akademik -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">Prestasi Akademik</label>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" onclick="setAkademik('Sangat Baik')" id="pa-sangat-baik" class="pa-btn px-3 py-2 rounded-xl text-xs font-semibold border border-teal-500 bg-teal-50 text-teal-700 text-center transition-all">Sangat Baik</button>
+                <button type="button" onclick="setAkademik('Baik')" id="pa-baik" class="pa-btn px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 text-slate-600 hover:bg-slate-50 text-center transition-all">Baik</button>
+                <button type="button" onclick="setAkademik('Cukup')" id="pa-cukup" class="pa-btn px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 text-slate-600 hover:bg-slate-50 text-center transition-all">Cukup</button>
+              </div>
+            </div>
+
+            <!-- Karakter & Sikap -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">Sikap dan Karakter</label>
+              <select id="wk-sikap" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm">
+                <option value="sangat santun, bertanggung jawab, dan memiliki empati tinggi">Sangat Santun & Bertanggung Jawab</option>
+                <option value="menunjukkan budi pekerti yang baik serta suka menolong rekan">Budi Pekerti Baik & Saling Menolong</option>
+                <option value="cukup kooperatif namun kadang masih membutuhkan bimbingan sosial">Kooperatif & Butuh Sedikit Bimbingan</option>
+              </select>
+            </div>
+
+            <!-- Kedisiplinan -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">Kedisiplinan</label>
+              <select id="wk-disiplin" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm">
+                <option value="selalu menepati waktu dan menaati peraturan sekolah dengan tertib">Sangat Tertib & Tepat Waktu</option>
+                <option value="mematuhi peraturan dengan baik walau sesekali perlu diingatkan">Mematuhi Peraturan dengan Baik</option>
+                <option value="memerlukan dorongan konsisten untuk menepati kesepakatan kelas">Perlu Didorong untuk Menepati Aturan</option>
+              </select>
+            </div>
+
+            <!-- Kehadiran -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">Kehadiran / Presensi</label>
+              <select id="wk-kehadiran" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm">
+                <option value="hadir dengan tingkat presensi 100% tanpa catatan absen">100% Sempurna (Tanpa Absen)</option>
+                <option value="menjaga kehadiran dengan sangat baik sepanjang semester">Sangat Baik (Sakit/Izin Wajar)</option>
+                <option value="kehadiran cukup memadai namun diharapkan lebih rajin masuk kelas">Cukup (Ada beberapa tanpa keterangan)</option>
+              </select>
+            </div>
+
+            <!-- Keaktifan -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">Keaktifan dalam Pembelajaran</label>
+              <select id="wk-keaktifan" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm">
+                <option value="sangat proaktif dalam diskusi dan selalu berkontribusi positif">Sangat Proaktif & Berkontribusi Tinggi</option>
+                <option value="aktif mendengarkan serta mengerjakan tugas dengan antusias">Aktif Mengikuti Pembelajaran</option>
+                <option value="cenderung pasif dan membutuhkan stimulasi untuk berpendapat">Butuh Stimulasi/Dorongan untuk Bicara</option>
+              </select>
+            </div>
+
+            <!-- Bakat / Keunggulan -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">Bakat atau Keunggulan</label>
+              <input type="text" id="wk-bakat" value="kepemimpinan dan analisis yang kuat" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm" placeholder="Contoh: kemampuan public speaking">
+            </div>
+
+            <!-- Hal yang Perlu Ditingkatkan -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">Hal yang Perlu Ditingkatkan</label>
+              <input type="text" id="wk-perbaikan" value="konsistensi fokus belajar di materi numerasi" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm" placeholder="Contoh: ketelitian saat menyelesaikan soal logika">
+            </div>
+          </div>
+
+          <div class="pt-2">
+            <button onclick="generateWaliKelas()" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold py-3 px-4 rounded-xl shadow-md transition-all duration-300 flex items-center justify-center gap-2">
+              <i data-lucide="sparkles" class="w-5 h-5"></i>
+              Hasilkan 3 Variasi Catatan
+            </button>
+          </div>
+        </div>
+
+        <!-- Output Cards (Right) -->
+        <div class="lg:col-span-7 space-y-6">
+          
+          <!-- Info Banner -->
+          <div class="bg-cyan-50 border-l-4 border-cyan-500 p-4 rounded-r-xl">
+            <div class="flex">
+              <div class="flex-shrink-0">
+                <i data-lucide="info" class="text-cyan-600 w-5 h-5"></i>
+              </div>
+              <div class="ml-3">
+                <h3 class="text-sm font-semibold text-cyan-800" id="banner-title">Aturan Pengisian Catatan Rapor Semester Ganjil</h3>
+                <p class="text-xs text-cyan-700 mt-1 leading-relaxed" id="banner-desc">Setiap variasi dibuat dengan kaidah resmi (3-5 kalimat), santun, diawali apresiasi atas adaptasi & capaian awal tahun ajaran, memuat saran konstruktif, serta ditutup dengan motivasi menyongsong Semester Genap.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- VARIATION 1: TINGGI -->
+          <div class="bg-white border border-slate-100 rounded-2xl p-6 shadow-sm transition-all hover:shadow-md relative overflow-hidden group">
+            <div class="absolute top-0 right-0 bg-amber-500 text-white text-[10px] uppercase font-bold tracking-wider px-3 py-1 rounded-bl-xl">
+              Siswa Berprestasi Tinggi
+            </div>
+            <div class="flex items-start gap-4">
+              <span class="p-3 rounded-xl bg-amber-50 text-amber-600">
+                <i data-lucide="trophy" class="w-6 h-6"></i>
+              </span>
+              <div class="flex-grow space-y-3">
+                <div>
+                  <h4 class="text-sm font-bold text-slate-800">Variasi Kategori: Sangat Baik / Istimewa</h4>
+                  <p class="text-xs text-slate-400 mt-0.5">Sangat cocok untuk siswa peringkat atas atau berkarakter kuat.</p>
+                </div>
+                <div class="p-4 bg-slate-50 rounded-xl border border-slate-100 text-sm leading-relaxed text-slate-700 font-medium italic" id="out-tinggi">
+                  Generasikan data terlebih dahulu dengan menekan tombol hijau di sebelah kiri.
+                </div>
+                <div class="flex justify-end gap-2">
+                  <button onclick="copyToClipboard('out-tinggi')" class="flex items-center gap-1.5 text-xs text-teal-600 hover:text-teal-700 font-semibold px-3 py-1.5 rounded-lg hover:bg-teal-50 transition-all">
+                    <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Teks
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- VARIATION 2: BAIK -->
+          <div class="bg-white border border-slate-100 rounded-2xl p-6 shadow-sm transition-all hover:shadow-md relative overflow-hidden group">
+            <div class="absolute top-0 right-0 bg-blue-500 text-white text-[10px] uppercase font-bold tracking-wider px-3 py-1 rounded-bl-xl">
+              Siswa Prestasi Baik
+            </div>
+            <div class="flex items-start gap-4">
+              <span class="p-3 rounded-xl bg-blue-50 text-blue-600">
+                <i data-lucide="award" class="w-6 h-6"></i>
+              </span>
+              <div class="flex-grow space-y-3">
+                <div>
+                  <h4 class="text-sm font-bold text-slate-800">Variasi Kategori: Menengah / Berkembang Baik</h4>
+                  <p class="text-xs text-slate-400 mt-0.5">Sangat cocok untuk siswa dengan performa konsisten dan stabil.</p>
+                </div>
+                <div class="p-4 bg-slate-50 rounded-xl border border-slate-100 text-sm leading-relaxed text-slate-700 font-medium italic" id="out-baik">
+                  Generasikan data terlebih dahulu dengan menekan tombol hijau di sebelah kiri.
+                </div>
+                <div class="flex justify-end gap-2">
+                  <button onclick="copyToClipboard('out-baik')" class="flex items-center gap-1.5 text-xs text-teal-600 hover:text-teal-700 font-semibold px-3 py-1.5 rounded-lg hover:bg-teal-50 transition-all">
+                    <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Teks
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- VARIATION 3: BIMBINGAN -->
+          <div class="bg-white border border-slate-100 rounded-2xl p-6 shadow-sm transition-all hover:shadow-md relative overflow-hidden group">
+            <div class="absolute top-0 right-0 bg-teal-600 text-white text-[10px] uppercase font-bold tracking-wider px-3 py-1 rounded-bl-xl">
+              Perlu Bimbingan
+            </div>
+            <div class="flex items-start gap-4">
+              <span class="p-3 rounded-xl bg-teal-50 text-teal-600">
+                <i data-lucide="trending-up" class="w-6 h-6"></i>
+              </span>
+              <div class="flex-grow space-y-3">
+                <div>
+                  <h4 class="text-sm font-bold text-slate-800">Variasi Kategori: Rekomendasi Pendampingan</h4>
+                  <p class="text-xs text-slate-400 mt-0.5">Saran dikemas sehalus mungkin dengan menekankan komitmen kolaboratif.</p>
+                </div>
+                <div class="p-4 bg-slate-50 rounded-xl border border-slate-100 text-sm leading-relaxed text-slate-700 font-medium italic" id="out-bimbingan">
+                  Generasikan data terlebih dahulu dengan menekan tombol hijau di sebelah kiri.
+                </div>
+                <div class="flex justify-end gap-2">
+                  <button onclick="copyToClipboard('out-bimbingan')" class="flex items-center gap-1.5 text-xs text-teal-600 hover:text-teal-700 font-semibold px-3 py-1.5 rounded-lg hover:bg-teal-50 transition-all">
+                    <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Teks
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 2: EKSTRAKURIKULER PRAMUKA ================= -->
+    <section id="tab-pramuka" class="tab-content hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- Inputs (Left) -->
+        <div class="lg:col-span-5 bg-white p-6 rounded-2xl shadow-sm border border-slate-100 space-y-6">
+          <div class="border-b border-slate-100 pb-4">
+            <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+              <i data-lucide="compass" class="w-5 h-5 text-amber-600"></i>
+              Data Ekstrakurikuler Pramuka
+            </h2>
+            <p class="text-xs text-slate-500 mt-1">Konfigurasi capaian kepramukaan (Dharma & Keterampilan).</p>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">Nama Siswa</label>
+              <input type="text" id="pra-nama" value="Ananda Achmad" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm font-medium">
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">Predikat Nilai</label>
+              <select id="pra-predikat" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm">
+                <option value="Sangat Baik">A - Sangat Baik</option>
+                <option value="Baik" selected>B - Baik</option>
+                <option value="Cukup">C - Cukup</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">Keterampilan Kepramukaan Menonjol</label>
+              <select id="pra-skill" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm">
+                <option value="sangat mahir dalam teknik kepanduan seperti tali-temali (pioneering) dan membaca sandi">Tali-Temali & Sandi (Pioneering)</option>
+                <option value="menunjukkan keahlian yang menonjol pada pendirian tenda darurat dan navigasi alam bebas">Pendirian Tenda & Navigasi</option>
+                <option value="mampu menerapkan dasar P3K (Pertolongan Pertama) secara tanggap dan sigap">Pertolongan Pertama (P3K)</option>
+                <option value="memiliki kepekaan sosial tinggi saat kegiatan bakti masyarakat dan penjelajahan">Bakti Masyarakat & Sosial</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">Penerapan Dasa Dharma</label>
+              <select id="pra-dharma" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm">
+                <option value="menjiwai nilai Dasa Dharma, terutama kepemimpinan yang berwibawa dan kerja sama tim">Kepemimpinan & Kerja Sama (Dharma Utama)</option>
+                <option value="selalu disiplin, taat aturan, serta ramah terhadap sesama anggota pramuka">Disiplin & Sopan Santun</option>
+                <option value="berani mengemukakan pendapat positif dalam diskusi regu dengan cara yang santun">Keberanian & Musyawarah</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">Fokus Pengembangan (Untuk Semester Depan)</label>
+              <select id="pra-eval" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm">
+                <option value="diharapkan mampu memimpin koordinasi kelompok yang lebih luas dengan percaya diri">Kepemimpinan di Kelompok Besar</option>
+                <option value="terus mengasah ketangkasan fisik dan keaktifan dalam rapat forum kepramukaan">Keaktifan Forum & Fisik</option>
+                <option value="meningkatkan ketepatan waktu hadir dalam setiap latihan mingguan rutin">Kedisiplinan Waktu Latihan</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="pt-2">
+            <button onclick="generatePramuka()" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-3 px-4 rounded-xl shadow-md transition-all duration-300 flex items-center justify-center gap-2">
+              <i data-lucide="sparkles" class="w-5 h-5"></i>
+              Buat Catatan Pramuka
+            </button>
+          </div>
+        </div>
+
+        <!-- Outputs (Right) -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-xl">
+            <div class="flex">
+              <div class="flex-shrink-0">
+                <i data-lucide="info" class="text-amber-600 w-5 h-5"></i>
+              </div>
+              <div class="ml-3">
+                <h3 class="text-sm font-semibold text-amber-800">Catatan Khusus Ekstrakurikuler Pramuka</h3>
+                <p class="text-xs text-amber-700 mt-1 leading-relaxed">Pramuka adalah ekstrakurikuler wajib nasional. Catatan yang dihasilkan berfokus pada pengembangan nilai kemandirian, karakter Dasa Dharma, serta ketangkasan praktis yang relevan.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pramuka Result Card -->
+          <div class="bg-white border border-slate-100 rounded-2xl p-6 shadow-sm space-y-4">
+            <div class="flex justify-between items-center">
+              <div class="flex items-center gap-2">
+                <span class="p-2 bg-amber-50 rounded-lg text-amber-600">
+                  <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                </span>
+                <span class="font-bold text-slate-800">Draft Deskripsi Rapor - Pramuka</span>
+              </div>
+              <span id="pra-badge" class="bg-amber-100 text-amber-800 text-xs px-3 py-1 rounded-full font-bold">PREDIKAT: -</span>
+            </div>
+
+            <div class="p-5 bg-slate-50 rounded-xl border border-slate-100 text-sm leading-relaxed text-slate-700 font-medium italic" id="out-pramuka">
+              Pilih kriteria di kiri kemudian klik "Buat Catatan Pramuka".
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2">
+              <button onclick="copyToClipboard('out-pramuka')" class="flex items-center gap-1.5 text-xs text-amber-600 hover:text-amber-700 font-semibold px-4 py-2 rounded-lg hover:bg-amber-50 border border-amber-200 transition-all">
+                <i data-lucide="copy" class="w-4 h-4"></i> Salin Deskripsi Pramuka
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ================= TAB 3: EKSTRAKURIKULER BOLA VOLI ================= -->
+    <section id="tab-voli" class="tab-content hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- Inputs (Left) -->
+        <div class="lg:col-span-5 bg-white p-6 rounded-2xl shadow-sm border border-slate-100 space-y-6">
+          <div class="border-b border-slate-100 pb-4">
+            <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+              <i data-lucide="activity" class="w-5 h-5 text-indigo-600"></i>
+              Data Ekstrakurikuler Bola Voli
+            </h2>
+            <p class="text-xs text-slate-500 mt-1">Konfigurasi performa teknik dasar dan kerja sama dalam klub voli.</p>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">Nama Siswa</label>
+              <input type="text" id="vol-nama" value="Ananda Achmad" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm font-medium">
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">Predikat Nilai</label>
+              <select id="vol-predikat" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                <option value="Sangat Baik">A - Sangat Baik</option>
+                <option value="Baik" selected>B - Baik</option>
+                <option value="Cukup">C - Cukup</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">Teknik Fisik yang Dominan</label>
+              <select id="vol-teknik" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                <option value="sangat mantap dalam melakukan servis atas presisi dan pertahanan bawah (passing bawah) yang akurat">Servis Presisi & Passing Bawah Kokoh</option>
+                <option value="memiliki daya lompat tinggi serta penempatan serangan smash tajam yang sulit dihalau lawan">Smash Tajam & Lompatan Kuat</option>
+                <option value="memiliki reflek luar biasa dalam melakukan blocking di depan net secara efektif">Reflek Blok Tembok (Net Defence)</option>
+                <option value="cerdas dalam mengatur pola serangan dan memberikan umpan lambung (set-up) matang">Umpan (Setter/Toser) Cerdas</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">Kerja Sama Tim & Sportivitas</label>
+              <select id="vol-tim" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                <option value="menjadi motivator lapangan yang selalu menjaga keharmonisan komunikasi antar-pemain">Komunikator & Motivator Lapangan</option>
+                <option value="sangat suportif terhadap rekan setim serta menjunjung tinggi asas fair play di setiap laga">Fair Play & Sangat Suportif</option>
+                <option value="memiliki konsentrasi tinggi dan cepat tanggap dalam menyesuaikan strategi arahan pelatih">Konsentrasi Tinggi & Cepat Adaptasi Taktik</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">Aspek Lanjutan yang Perlu Dilatih</label>
+              <select id="vol-eval" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                <option value="meningkatkan ketahanan fisik (stamina) agar konsistensi performa tetap prima di set penentuan">Stamina Fisik / Endurance</option>
+                <option value="memperbaiki keselarasan timing saat melompat agar meminimalisir kesalahan net touch">Timing Lompatan & Net Touch</option>
+                <option value="mengasah kekuatan otot lengan guna menambah kecepatan laju bola saat melepas servis">Power Servis Lengan</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="pt-2">
+            <button onclick="generateVoli()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-4 rounded-xl shadow-md transition-all duration-300 flex items-center justify-center gap-2">
+              <i data-lucide="sparkles" class="w-5 h-5"></i>
+              Buat Catatan Bola Voli
+            </button>
+          </div>
+        </div>
+
+        <!-- Outputs (Right) -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="bg-indigo-50 border-l-4 border-indigo-500 p-4 rounded-r-xl">
+            <div class="flex">
+              <div class="flex-shrink-0">
+                <i data-lucide="info" class="text-indigo-600 w-5 h-5"></i>
+              </div>
+              <div class="ml-3">
+                <h3 class="text-sm font-semibold text-indigo-800">Catatan Khusus Ekstrakurikuler Bola Voli</h3>
+                <p class="text-xs text-indigo-700 mt-1 leading-relaxed">Catatan ini dirancang untuk mendeskripsikan penguasaan motorik kasar siswa, kecakapan taktis dalam tim, tingkat disiplin fisik, serta ketahanan mental tanding.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Voli Result Card -->
+          <div class="bg-white border border-slate-100 rounded-2xl p-6 shadow-sm space-y-4">
+            <div class="flex justify-between items-center">
+              <div class="flex items-center gap-2">
+                <span class="p-2 bg-indigo-50 rounded-lg text-indigo-600">
+                  <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                </span>
+                <span class="font-bold text-slate-800">Draft Deskripsi Rapor - Bola Voli</span>
+              </div>
+              <span id="vol-badge" class="bg-indigo-100 text-indigo-800 text-xs px-3 py-1 rounded-full font-bold">PREDIKAT: -</span>
+            </div>
+
+            <div class="p-5 bg-slate-50 rounded-xl border border-slate-100 text-sm leading-relaxed text-slate-700 font-medium italic" id="out-voli">
+              Pilih kriteria di kiri kemudian klik "Buat Catatan Bola Voli".
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2">
+              <button onclick="copyToClipboard('out-voli')" class="flex items-center gap-1.5 text-xs text-indigo-600 hover:text-indigo-700 font-semibold px-4 py-2 rounded-lg hover:bg-indigo-50 border border-indigo-200 transition-all">
+                <i data-lucide="copy" class="w-4 h-4"></i> Salin Deskripsi Voli
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- NOTIFICATION TOAST -->
+  <div id="toast" class="fixed bottom-5 right-5 bg-slate-800 text-white text-xs px-4 py-3 rounded-xl shadow-lg flex items-center gap-2 transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+    <i data-lucide="clipboard-check" class="text-teal-400 w-4 h-4"></i>
+    <span id="toast-msg">Teks berhasil disalin ke papan klip!</span>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-slate-900 text-slate-400 py-6 border-t border-slate-800 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 text-center space-y-2">
+      <p class="text-sm">Aplikasi Asisten Penulisan Catatan Rapor Kurikulum Merdeka / K13</p>
+      <p class="text-xs text-slate-600">&copy; 2026 E-Catatan Wali Kelas. Dibuat dengan cinta untuk mencerdaskan bangsa.</p>
+    </div>
+  </footer>
+
+  <!-- SCRIPT UTILITY -->
+  <script>
+    // State Akademik & Semester
+    let currentAkademik = 'Sangat Baik';
+    let currentSemester = 'Ganjil';
+
+    // Set Semester State
+    function setSemester(sem) {
+      currentSemester = sem;
+      const btnGanjil = document.getElementById('sem-ganjil');
+      const btnGenap = document.getElementById('sem-genap');
+      const subtitle = document.getElementById('header-subtitle');
+      const bannerTitle = document.getElementById('banner-title');
+      const bannerDesc = document.getElementById('banner-desc');
+
+      if (sem === 'Ganjil') {
+        btnGanjil.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-amber-400 text-teal-950 shadow-sm";
+        btnGenap.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-teal-100 hover:text-white";
+        subtitle.textContent = "Semester Ganjil & Ekstrakurikuler (Pramuka & Voli)";
+        bannerTitle.textContent = "Aturan Pengisian Catatan Rapor Semester Ganjil";
+        bannerDesc.textContent = "Setiap variasi dibuat dengan kaidah resmi (3-5 kalimat), santun, diawali apresiasi atas capaian paruh pertama tahun ajaran, memuat saran konstruktif, serta ditutup dengan motivasi menyongsong Semester Genap.";
+      } else {
+        btnGenap.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-amber-400 text-teal-950 shadow-sm";
+        btnGanjil.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-teal-100 hover:text-white";
+        subtitle.textContent = "Kenaikan Kelas (Semester Genap) & Ekstrakurikuler";
+        bannerTitle.textContent = "Aturan Pengisian Catatan Rapor Kenaikan Kelas (Semester Genap)";
+        bannerDesc.textContent = "Setiap variasi dibuat dengan kaidah resmi (3-5 kalimat), santun, diawali apresiasi tulus, memuat saran konstruktif secara halus, serta ditutup dengan motivasi belajar yang tinggi untuk jenjang kelas berikutnya.";
+      }
+
+      // Regenerate all active texts automatically
+      generateWaliKelas();
+      generatePramuka();
+      generateVoli();
+    }
+
+    // Set Akademik Button State
+    function setAkademik(val) {
+      currentAkademik = val;
+      document.querySelectorAll('.pa-btn').forEach(btn => {
+        btn.classList.remove('bg-teal-50', 'text-teal-700', 'border-teal-500');
+        btn.classList.add('border-slate-200', 'text-slate-600', 'hover:bg-slate-50');
+      });
+
+      const selectedId = val === 'Sangat Baik' ? 'pa-sangat-baik' : val === 'Baik' ? 'pa-baik' : 'pa-cukup';
+      const targetBtn = document.getElementById(selectedId);
+      targetBtn.classList.remove('border-slate-200', 'text-slate-600', 'hover:bg-slate-50');
+      targetBtn.classList.add('bg-teal-50', 'text-teal-700', 'border-teal-500');
+    }
+
+    // Sync names across inputs if user wants consistency
+    document.getElementById('wk-nama').addEventListener('input', (e) => {
+      document.getElementById('pra-nama').value = e.target.value;
+      document.getElementById('vol-nama').value = e.target.value;
+    });
+
+    // Navigation Switcher
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-content').forEach(tab => {
+        tab.classList.add('hidden');
+        tab.classList.remove('block');
+      });
+      document.getElementById('tab-' + tabName).classList.remove('hidden');
+      document.getElementById('tab-' + tabName).classList.add('block');
+
+      // Update active button state
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.className = "tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-300 flex items-center gap-2 text-teal-100 hover:text-white";
+      });
+      
+      const activeBtn = document.getElementById('btn-' + tabName);
+      activeBtn.className = "tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-300 flex items-center gap-2 bg-white text-teal-900 shadow-sm";
+    }
+
+    // Generate Catatan Wali Kelas
+    function generateWaliKelas() {
+      const nama = document.getElementById('wk-nama').value.trim() || 'Siswa';
+      const sikap = document.getElementById('wk-sikap').value;
+      const disiplin = document.getElementById('wk-disiplin').value;
+      const kehadiran = document.getElementById('wk-kehadiran').value;
+      const keaktifan = document.getElementById('wk-keaktifan').value;
+      const bakat = document.getElementById('wk-bakat').value.trim();
+      const perbaikan = document.getElementById('wk-perbaikan').value.trim();
+
+      const isGanjil = currentSemester === 'Ganjil';
+      const periodeTeks = isGanjil ? 'semester ganjil ini' : 'semester genap ini';
+      const penutupTinggi = isGanjil 
+        ? 'Pertahankan kecemerlangan ini dan jadikan bekal berharga untuk meraih prestasi yang lebih gemilang di semester genap mendatang!' 
+        : 'Pertahankan kecemerlangan ini dan semoga keberhasilan selalu menyertai langkah luar biasa Ananda di jenjang kelas yang lebih tinggi!';
+      const penutupBaik = isGanjil 
+        ? 'Teruslah semangat meningkatkan potensi diri agar semakin bersinar di semester genap nanti!' 
+        : 'Teruslah semangat menggapai mimpi baru di tingkat kelas berikutnya!';
+      const penutupBimbingan = isGanjil 
+        ? 'Kami percaya dengan kolaborasi erat dan kemauan keras, Ananda akan menunjukkan peningkatan pesat pada semester genap mendatang. Tetap semangat belajar!' 
+        : 'Kami percaya dengan kolaborasi erat dan kemauan keras, Ananda akan bersinar lebih cemerlang pada tahun ajaran baru berikutnya. Tetap semangat berlatih!';
+
+      // ================= 1. HIGH ACHIEVEMENT (Siswa Berprestasi Tinggi) =================
+      const tinggiMsg = `${nama} menunjukkan perkembangan yang luar biasa dengan raihan prestasi akademik yang ${currentAkademik.toLowerCase()} serta dibarengi sikap yang ${sikap} sepanjang ${periodeTeks}. Kedisiplinannya yang hebat karena senantiasa ${disiplin} terbukti berimbas positif pada kenyamanan kelas, terutama didukung dengan keaktifan pembelajaran di mana ia ${keaktifan}. Keunggulan istimewanya di bidang ${bakat} patut terus dipupuk dengan konsisten. ${penutupTinggi}`;
+
+      // ================= 2. GOOD PERFORMANCE (Siswa Prestasi Baik) =================
+      const baikMsg = `${nama} telah berproses dengan sangat baik serta sukses menorehkan capaian akademik yang ${currentAkademik.toLowerCase()} di akhir ${periodeTeks}. Kepribadiannya yang ${sikap} serta didukung tingkat kedisiplinan yang senantiasa ${disiplin} menjadikannya panutan yang positif bagi rekan sejawat. Dalam proses harian, ia senantiasa ${keaktifan} serta memperlihatkan antusiasme luar biasa dalam mengoptimalkan minatnya pada ${bakat}. Agar performanya makin seimbang, peningkatan pada ${perbaikan} akan sangat melengkapi kecakapannya. ${penutupBaik}`;
+
+      // ================= 3. NEEDS GUIDANCE (Siswa Memerlukan Bimbingan) =================
+      const bimbinganMsg = `${nama} tercatat telah berusaha menunjukkan dedikasi yang mulia dan progres tulus selama ${periodeTeks} dalam meraih predikat akademik ${currentAkademik.toLowerCase()}. Sikap kesehariannya yang ${sikap} serta kesungguhannya untuk ${disiplin} merupakan fondasi karakter berharga yang pantas dibanggakan. Kehadiran belajarnya yang ${kehadiran} menjadi bukti tekad baiknya, dan ke depan, ia akan berkembang jauh lebih pesat jika didampingi dalam meningkatkan ${perbaikan}. ${penutupBimbingan}`;
+
+      document.getElementById('out-tinggi').textContent = tinggiMsg;
+      document.getElementById('out-baik').textContent = baikMsg;
+      document.getElementById('out-bimbingan').textContent = bimbinganMsg;
+    }
+
+    // Generate Pramuka Deskripsi
+    function generatePramuka() {
+      const nama = document.getElementById('pra-nama').value.trim() || 'Siswa';
+      const predikat = document.getElementById('pra-predikat').value;
+      const skill = document.getElementById('pra-skill').value;
+      const dharma = document.getElementById('pra-dharma').value;
+      const eval = document.getElementById('pra-eval').value;
+
+      const isGanjil = currentSemester === 'Ganjil';
+      const periodeTeks = isGanjil ? 'semester ganjil ini' : 'semester genap ini';
+      const penutup = isGanjil 
+        ? 'Terus kibarkan semangat kepramukaan sebagai bekal latihan lanjutan di semester genap!' 
+        : 'Terus kibarkan semangat kepramukaan dan jadilah pribadi yang mandiri serta tangguh di jenjang berikutnya!';
+
+      const deskripsi = `Ananda ${nama} menunjukkan partisipasi aktif dalam gerakan Pramuka dengan perolehan predikat ${predikat} pada ${periodeTeks}. Ia terpantau ${skill} yang dibarengi komitmen penuh dalam menerapkan pilar Dasa Dharma, khususnya ia ${dharma}. Kepekaan sosial dan kecakapannya di alam terbuka memberikan kontribusi besar bagi keutuhan regunya. Sebagai rekomendasi penguatan, Ananda ${eval} demi kematangan kepanduan yang utuh. ${penutup}`;
+
+      document.getElementById('out-pramuka').textContent = deskripsi;
+      document.getElementById('pra-badge').textContent = `PREDIKAT: ${predikat.toUpperCase()}`;
+    }
+
+    // Generate Bola Voli Deskripsi
+    function generateVoli() {
+      const nama = document.getElementById('vol-nama').value.trim() || 'Siswa';
+      const predikat = document.getElementById('vol-predikat').value;
+      const teknik = document.getElementById('vol-teknik').value;
+      const tim = document.getElementById('vol-tim').value;
+      const eval = document.getElementById('vol-eval').value;
+
+      const isGanjil = currentSemester === 'Ganjil';
+      const periodeTeks = isGanjil ? 'sepanjang semester ganjil' : 'pada semester genap ini';
+      const penutup = isGanjil 
+        ? 'Terus pertahankan mental juara dan tingkatkan performa latihanmu menjelang semester genap!' 
+        : 'Terus pertahankan mental juara dan kembangkan bakat olahragamu di kelas yang baru!';
+
+      const deskripsi = `Dalam ekstrakurikuler bola voli, ${nama} menunjukkan bakat motorik yang mengesankan dengan raihan predikat ${predikat} ${periodeTeks}. Ia dinilai ${teknik} serta memiliki pembawaan sikap yang ${tim} selama sesi latihan mandiri maupun laga persahabatan. Semangat juang dan kedisiplinan fisiknya sangat menunjang performa kolektif tim sekolah. Untuk mengoptimalkan potensi atletisnya, disarankan agar Ananda terus berfokus dalam ${eval}. ${penutup}`;
+
+      document.getElementById('out-voli').textContent = deskripsi;
+      document.getElementById('vol-badge').textContent = `PREDIKAT: ${predikat.toUpperCase()}`;
+    }
+
+    // Copy to Clipboard Utility
+    function copyToClipboard(elementId) {
+      const textToCopy = document.getElementById(elementId).textContent;
+      
+      // Check if generated
+      if (textToCopy.includes("Generasikan data") || textToCopy.includes("Pilih kriteria")) {
+        showToast("Silakan klik tombol buat/generasikan catatan terlebih dahulu!", true);
+        return;
+      }
+
+      // Fallback copy standard
+      const textArea = document.createElement("textarea");
+      textArea.value = textToCopy;
+      document.body.appendChild(textArea);
+      textArea.select();
+      
+      try {
+        document.execCommand('copy');
+        showToast("Catatan sukses disalin ke clipboard!");
+      } catch (err) {
+        showToast("Gagal menyalin teks.", true);
+      }
+      
+      document.body.removeChild(textArea);
+    }
+
+    // Show Custom Toast
+    function showToast(message, isError = false) {
+      const toast = document.getElementById('toast');
+      const msg = document.getElementById('toast-msg');
+      
+      msg.textContent = message;
+      if (isError) {
+        toast.classList.remove('bg-slate-800');
+        toast.classList.add('bg-rose-600');
+      } else {
+        toast.classList.remove('bg-rose-600');
+        toast.classList.add('bg-slate-800');
+      }
+
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+        toast.classList.remove('translate-y-0', 'opacity-100');
+      }, 3000);
+    }
+
+    // Init Lucide Icons & default generations on page load
+    window.onload = function() {
+      lucide.createIcons();
+      // Generate default values on load
+      generateWaliKelas();
+      generatePramuka();
+      generateVoli();
+    };
+  </script>
+</body>
+</html>
